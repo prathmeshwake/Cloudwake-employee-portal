@@ -4,17 +4,10 @@ pipeline {
 
     environment {
         APP_NAME = 'CloudWake-Employee-Portal'
+        DEPLOY_DIR = '/opt/cloudwake/dev'
     }
 
     stages {
-
-        stage('Checkout') {
-            steps {
-                echo "Checking out source code"
-                git branch: 'dev',
-                    url: 'YOUR_ACTUAL_GITHUB_REPOSITORY_URL'
-            }
-        }
 
         stage('Build') {
             steps {
@@ -35,14 +28,25 @@ pipeline {
                                  fingerprint: true
             }
         }
+
+        stage('Deploy to DEV') {
+            steps {
+                sh '''
+                    mkdir -p ${DEPLOY_DIR}
+                    cp target/employee-portal.jar ${DEPLOY_DIR}/
+                '''
+                echo 'Application JAR copied to DEV!'
+            }
+        }
     }
 
     post {
         success {
-            echo 'CI Pipeline completed successfully!'
+            echo 'CI/CD Pipeline completed successfully!'
         }
         failure {
-            echo 'CI Pipeline failed!'
+            echo 'CI/CD Pipeline failed!'
         }
     }
 }
+
