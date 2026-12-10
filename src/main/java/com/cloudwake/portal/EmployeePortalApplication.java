@@ -16,6 +16,6 @@ public class EmployeePortalApplication {
 
     @GetMapping("/api/status")
     public String status() {
-        return "CloudWake Employee Portal is running now bro!";
+        return "CloudWake Employee Portal is running now bro hi!";
     }
 }
