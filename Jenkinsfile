@@ -12,7 +12,7 @@ pipeline {
             steps {
                 echo "Checking out source code"
                 git branch: 'dev',
-                    url: 'YOUR_ACTUAL_GITHUB_REPOSITORY_URL'
+                    url: 'https://github.com/prathmeshwake/Cloudwake-employee-portal/'
             }
         }
 
