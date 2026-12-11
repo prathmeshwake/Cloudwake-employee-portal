@@ -11,6 +11,12 @@ pipeline {
 
     stages {
 
+        stage('Checkout') {
+            steps {
+                echo 'Source code checked out from GitHub'
+            }
+        }
+
         stage('Build and Test') {
             steps {
                 echo 'Building and testing application...'
@@ -31,12 +37,18 @@ pipeline {
 
         stage('Backup') {
             steps {
+                echo 'Taking previous application backup...'
+
                 sh '''
                     mkdir -p ${DEPLOY_DIR}/backup
 
                     if [ -f ${DEPLOY_DIR}/app.jar ]; then
                         cp ${DEPLOY_DIR}/app.jar \
                         ${DEPLOY_DIR}/backup/app-$(date +%Y%m%d-%H%M%S).jar
+
+                        echo "Previous version backed up successfully"
+                    else
+                        echo "No previous application found. Skipping backup."
                     fi
                 '''
             }
@@ -49,17 +61,19 @@ pipeline {
                 sh '''
                     cp target/employee-portal.jar ${DEPLOY_DIR}/app.jar
 
-                    sudo /usr/bin/systemctl restart ${SERVICE_NAME}
+                    sudo -n /usr/bin/systemctl restart ${SERVICE_NAME}
 
                     sleep 3
 
-                    sudo /usr/bin/systemctl status ${SERVICE_NAME} --no-pager
+                    echo "Application restart command completed"
                 '''
             }
         }
 
         stage('Health Check') {
             steps {
+                echo 'Checking application health...'
+
                 sh '''
                     for i in $(seq 1 15); do
 
@@ -72,9 +86,8 @@ pipeline {
                         sleep 2
                     done
 
-                    echo "Health check failed!"
+                    echo "Health check FAILED!"
 
-                    sudo /usr/bin/systemctl status ${SERVICE_NAME} --no-pager
                     exit 1
                 '''
             }
@@ -83,11 +96,15 @@ pipeline {
 
     post {
         success {
-            echo 'CloudWake Employee Portal deployed successfully!'
+            echo 'SUCCESS: CloudWake Employee Portal deployed successfully!'
         }
 
         failure {
-            echo 'Pipeline failed. Check Jenkins Console Output.'
+            echo 'FAILURE: Pipeline failed. Check Console Output.'
+        }
+
+        always {
+            echo 'Pipeline execution completed.'
         }
     }
 }
