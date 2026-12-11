@@ -6,14 +6,14 @@ pipeline {
         APP_NAME = 'CloudWake-Employee-Portal'
         DEPLOY_DIR = '/opt/cloudwake/dev'
         APP_PORT = '8081'
+        SERVICE_NAME = 'cloudwake-employee-portal'
     }
 
     stages {
 
         stage('Build and Test') {
             steps {
-                echo 'Building application and running tests...'
-
+                echo 'Building and testing application...'
                 sh 'mvn clean test'
             }
         }
@@ -31,19 +31,12 @@ pipeline {
 
         stage('Backup') {
             steps {
-                echo 'Taking application backup...'
-
                 sh '''
                     mkdir -p ${DEPLOY_DIR}/backup
 
                     if [ -f ${DEPLOY_DIR}/app.jar ]; then
-
                         cp ${DEPLOY_DIR}/app.jar \
                         ${DEPLOY_DIR}/backup/app-$(date +%Y%m%d-%H%M%S).jar
-
-                        echo "Previous application backup completed!"
-                    else
-                        echo "No previous application found. Skipping backup."
                     fi
                 '''
             }
@@ -51,48 +44,27 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                echo 'Deploying application...'
+                echo 'Deploying application using systemd...'
 
                 sh '''
                     cp target/employee-portal.jar ${DEPLOY_DIR}/app.jar
 
-                    if [ -f ${DEPLOY_DIR}/app.pid ]; then
+                    sudo /usr/bin/systemctl restart ${SERVICE_NAME}
 
-                        OLD_PID=$(cat ${DEPLOY_DIR}/app.pid)
+                    sleep 3
 
-                        if kill -0 "$OLD_PID" 2>/dev/null; then
-                            echo "Stopping old application PID: $OLD_PID"
-                            kill "$OLD_PID"
-                            sleep 3
-                        fi
-                    fi
-
-                    echo "Starting new application..."
-
-                    JENKINS_NODE_COOKIE=dontKillMe nohup java -jar \
-                        ${DEPLOY_DIR}/app.jar \
-                        --server.port=${APP_PORT} \
-                        > ${DEPLOY_DIR}/app.log 2>&1 &
-
-                    echo $! > ${DEPLOY_DIR}/app.pid
-
-                    echo "Application PID: $(cat ${DEPLOY_DIR}/app.pid)"
+                    sudo /usr/bin/systemctl status ${SERVICE_NAME} --no-pager
                 '''
             }
         }
 
         stage('Health Check') {
             steps {
-                echo 'Checking application health...'
-
                 sh '''
                     for i in $(seq 1 15); do
 
                         if curl -fsS http://localhost:${APP_PORT}/ > /dev/null; then
-
                             echo "Application is UP!"
-                            echo "Port: ${APP_PORT}"
-
                             exit 0
                         fi
 
@@ -100,11 +72,9 @@ pipeline {
                         sleep 2
                     done
 
-                    echo "Application health check FAILED!"
+                    echo "Health check failed!"
 
-                    echo "Application logs:"
-                    cat ${DEPLOY_DIR}/app.log
-
+                    sudo /usr/bin/systemctl status ${SERVICE_NAME} --no-pager
                     exit 1
                 '''
             }
@@ -112,19 +82,12 @@ pipeline {
     }
 
     post {
-
         success {
-            echo '========================================'
-            echo 'CloudWake Employee Portal Deployment SUCCESS'
-            echo 'Application Port: 8081'
-            echo '========================================'
+            echo 'CloudWake Employee Portal deployed successfully!'
         }
 
         failure {
-            echo '========================================'
-            echo 'CI/CD Pipeline FAILED!'
-            echo 'Check Jenkins Console Output.'
-            echo '========================================'
+            echo 'Pipeline failed. Check Jenkins Console Output.'
         }
     }
 }
