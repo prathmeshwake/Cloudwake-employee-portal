@@ -1,58 +1,710 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>CloudWake Employee Portal</title>
-    <style>
-        body {
-            font-family: Arial;
-            background: #f2f5fa;
-            margin: 0;
-        }
-        header {
-            background: #142b50;
-            color: white;
-            padding: 25px;
-            text-align: center;
-        }
-        .container {
-            margin: 50px auto;
-            padding: 30px;
-            max-width: 650px;
-            background: white;
-            border-radius: 12px;
-            text-align: center;
-        }
-        .employee {
-            background: #edf3ff;
-            margin: 12px;
-            padding: 15px;
-            border-radius: 8px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MediCore Hospital Management System</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    color: #243047;
+}
+
+.sidebar {
+    position: fixed;
+    width: 240px;
+    height: 100vh;
+    background: #142b50;
+    color: white;
+    padding: 25px 18px;
+    overflow-y: auto;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    margin-bottom: 40px;
+}
+
+.logo span {
+    color: #45d5c0;
+}
+
+.sidebar p {
+    color: #9db0ca;
+    font-size: 12px;
+    margin: 20px 10px 12px;
+}
+
+.sidebar a {
+    display: block;
+    color: #dce7f5;
+    text-decoration: none;
+    padding: 13px;
+    margin: 5px 0;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #27466f;
+    color: white;
+}
+
+.main {
+    margin-left: 240px;
+    padding: 25px 35px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    gap: 15px;
+}
+
+.topbar h2 {
+    font-size: 25px;
+}
+
+.topbar p {
+    color: #778398;
+    margin-top: 6px;
+}
+
+.admin {
+    background: white;
+    padding: 12px 18px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px #00000008;
+    font-size: 14px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px #00000008;
+}
+
+.card p {
+    color: #7a8799;
+    font-size: 14px;
+}
+
+.card h2 {
+    font-size: 29px;
+    margin: 14px 0 8px;
+}
+
+.green { color: #159b72; }
+.blue { color: #3478d4; }
+.orange { color: #e99a2c; }
+.red { color: #db5252; }
+
+.content {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 20px;
+}
+
+.panel {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px #00000008;
+    min-width: 0;
+}
+
+.panel h3 {
+    margin-bottom: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 500px;
+}
+
+th, td {
+    text-align: left;
+    padding: 14px 10px;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 13px;
+}
+
+th {
+    color: #778398;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.status {
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.completed {
+    background: #e0f7ed;
+    color: #159b72;
+}
+
+.pending {
+    background: #fff1d9;
+    color: #bd791c;
+}
+
+.emergency {
+    background: #ffe4e4;
+    color: #d33d3d;
+}
+
+.doctor {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid #edf0f5;
+    gap: 10px;
+}
+
+.doctor small {
+    color: #7a8799;
+}
+
+.doctor strong {
+    font-size: 14px;
+}
+
+.alert {
+    background: #fff1f0;
+    border-left: 4px solid #e05252;
+    padding: 16px;
+    border-radius: 7px;
+    margin-bottom: 15px;
+}
+
+.alert strong {
+    color: #c83c3c;
+}
+
+.alert p {
+    font-size: 13px;
+    margin: 8px 0;
+}
+
+.search {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dce3ec;
+    border-radius: 7px;
+    margin-bottom: 18px;
+    outline: none;
+}
+
+.search:focus {
+    border-color: #3478d4;
+}
+
+.footer {
+    text-align: center;
+    color: #8994a5;
+    font-size: 12px;
+    padding: 20px;
+}
+
+.info-line {
+    margin: 14px 0;
+    font-size: 14px;
+}
+
+@media(max-width: 1100px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .content {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 650px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .sidebar p {
+        display: none;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 18px;
+    }
+
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .card h2 {
+        font-size: 23px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
 </head>
+
 <body>
-    <header>
-        <h1>CloudWake Employee Portal</h1>
-        <p>Company Employee Management System</p>
-    </header>
 
-    <div class="container">
-        <h2>Welcome to CloudWake!</h2>
-        <p>Employee Dashboard</p>
+<!-- SIDEBAR -->
 
-        <div class="employee">
-            Employee: aibhavwake 
-            <br>Department: DevOps eng
+<aside class="sidebar">
+
+    <div class="logo">Medi<span>Core</span></div>
+
+    <p>MAIN MENU</p>
+
+    <a class="active" href="#dashboard">🏥 Dashboard</a>
+    <a href="#patients">👨‍⚕️ Patients</a>
+    <a href="#appointments">📅 Appointments</a>
+    <a href="#doctors">🩺 Doctors</a>
+    <a href="#beds">🛏️ Bed Management</a>
+
+    <p>ADMINISTRATION</p>
+
+    <a href="#reports">📊 Reports</a>
+    <a href="#settings">⚙️ Settings</a>
+
+</aside>
+
+<!-- MAIN CONTENT -->
+
+<main class="main">
+
+    <!-- HEADER -->
+
+    <div class="topbar" id="dashboard">
+
+        <div>
+            <h2>Hospital Dashboard</h2>
+            <p>Healthcare Management Overview</p>
         </div>
 
-        <div class="employee">
-            Employee: Prathmesh wake
-            <br>Department: Cloud Engineering
+        <div class="admin">
+            👤 Admin | MediCore Hospital
+            <br>
+            <small id="clock"></small>
         </div>
 
-        <h3>Application Version: 1.0</h3>
-        <p>Environment: Development</p>
     </div>
+
+    <!-- DASHBOARD CARDS -->
+
+    <section class="cards">
+
+        <div class="card">
+            <p>Total Patients</p>
+            <h2 class="blue">1,248</h2>
+            <span class="green">↑ 12% this month</span>
+        </div>
+
+        <div class="card">
+            <p>Available Doctors</p>
+            <h2 class="green">32</h2>
+            <span>Out of 40 registered</span>
+        </div>
+
+        <div class="card">
+            <p>Today's Appointments</p>
+            <h2 class="orange">86</h2>
+            <span>18 appointments pending</span>
+        </div>
+
+        <div class="card" id="beds">
+            <p>Available Beds</p>
+            <h2 class="red">24</h2>
+            <span>76 beds currently occupied</span>
+        </div>
+
+    </section>
+
+    <!-- CONTENT -->
+
+    <section class="content">
+
+        <div>
+
+            <!-- PATIENT RECORDS -->
+
+            <div class="panel" id="patients">
+
+                <h3>Recent Patient Records</h3>
+
+                <input
+                    class="search"
+                    type="text"
+                    id="patientSearch"
+                    placeholder="Search patient name or ID..."
+                >
+
+                <div class="table-wrap">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Patient ID</th>
+                                <th>Patient Name</th>
+                                <th>Department</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="patientTable">
+
+                            <tr>
+                                <td>PT-1001</td>
+                                <td>Rahul Sharma</td>
+                                <td>Cardiology</td>
+                                <td>
+                                    <span class="status completed">
+                                        Discharged
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>PT-1002</td>
+                                <td>Priya Patil</td>
+                                <td>Neurology</td>
+                                <td>
+                                    <span class="status pending">
+                                        Under Treatment
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>PT-1003</td>
+                                <td>Amit Verma</td>
+                                <td>Orthopedics</td>
+                                <td>
+                                    <span class="status emergency">
+                                        Emergency
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>PT-1004</td>
+                                <td>Neha Joshi</td>
+                                <td>General Medicine</td>
+                                <td>
+                                    <span class="status pending">
+                                        Admitted
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>PT-1005</td>
+                                <td>Vikram Singh</td>
+                                <td>Cardiology</td>
+                                <td>
+                                    <span class="status completed">
+                                        Discharged
+                                    </span>
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            <!-- APPOINTMENTS -->
+
+            <div class="panel" id="appointments">
+
+                <h3>Today's Appointments</h3>
+
+                <div class="table-wrap">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Department</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr>
+                                <td>09:30 AM</td>
+                                <td>Rahul Sharma</td>
+                                <td>Dr. Mehta</td>
+                                <td>Cardiology</td>
+                            </tr>
+
+                            <tr>
+                                <td>10:30 AM</td>
+                                <td>Priya Patil</td>
+                                <td>Dr. Kulkarni</td>
+                                <td>Neurology</td>
+                            </tr>
+
+                            <tr>
+                                <td>11:00 AM</td>
+                                <td>Amit Verma</td>
+                                <td>Dr. Rao</td>
+                                <td>Orthopedics</td>
+                            </tr>
+
+                            <tr>
+                                <td>12:00 PM</td>
+                                <td>Neha Joshi</td>
+                                <td>Dr. Mehta</td>
+                                <td>General Medicine</td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT SIDE -->
+
+        <div>
+
+            <!-- DOCTORS -->
+
+            <div class="panel" id="doctors">
+
+                <h3>Doctor Availability</h3>
+
+                <div class="doctor">
+                    <div>
+                        <strong>Dr. Amit Mehta</strong>
+                        <br>
+                        <small>Cardiologist</small>
+                    </div>
+                    <span class="status completed">Available</span>
+                </div>
+
+                <div class="doctor">
+                    <div>
+                        <strong>Dr. Sneha Kulkarni</strong>
+                        <br>
+                        <small>Neurologist</small>
+                    </div>
+                    <span class="status completed">Available</span>
+                </div>
+
+                <div class="doctor">
+                    <div>
+                        <strong>Dr. Rajesh Rao</strong>
+                        <br>
+                        <small>Orthopedic</small>
+                    </div>
+                    <span class="status pending">Busy</span>
+                </div>
+
+                <div class="doctor">
+                    <div>
+                        <strong>Dr. Pooja Deshmukh</strong>
+                        <br>
+                        <small>General Physician</small>
+                    </div>
+                    <span class="status completed">Available</span>
+                </div>
+
+            </div>
+
+            <!-- EMERGENCY ALERTS -->
+
+            <div class="panel">
+
+                <h3>Emergency Alerts</h3>
+
+                <div class="alert">
+
+                    <strong>⚠ Emergency Case #ER-102</strong>
+
+                    <p>
+                        Emergency admission awaiting medical assessment.
+                    </p>
+
+                    <small>Priority: High</small>
+
+                </div>
+
+                <div class="alert">
+
+                    <strong>⚠ ICU Bed Alert</strong>
+
+                    <p>
+                        Only 3 ICU beds currently available.
+                    </p>
+
+                    <small>Priority: Medium</small>
+
+                </div>
+
+            </div>
+
+            <!-- HOSPITAL INFORMATION -->
+
+            <div class="panel" id="reports">
+
+                <h3>Hospital Information</h3>
+
+                <p class="info-line">
+                    Hospital: MediCore Multispeciality Hospital
+                </p>
+
+                <p class="info-line">
+                    Location: Nagpur, Maharashtra
+                </p>
+
+                <p class="info-line">
+                    Departments: 12
+                </p>
+
+                <p class="info-line">
+                    Emergency Services: 24/7
+                </p>
+
+            </div>
+
+            <div class="panel" id="settings">
+                <h3>System Information</h3>
+
+                <p class="info-line">Application: MediCore HMS</p>
+                <p class="info-line">Version: 2.0</p>
+                <p class="info-line">Environment: Development</p>
+                <p class="info-line">Server: Ubuntu Linux</p>
+                <p class="info-line">Deployment: Jenkins CI/CD</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- FOOTER -->
+
+    <div class="footer">
+        © 2026 MediCore Hospital Management System |
+        Development Environment | Demo Data Only
+    </div>
+
+</main>
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+// Live clock
+
+function updateClock() {
+
+    document.getElementById("clock").textContent =
+        new Date().toLocaleString();
+
+}
+
+updateClock();
+
+setInterval(updateClock, 1000);
+
+
+// Patient search functionality
+
+document.getElementById("patientSearch")
+.addEventListener("input", function() {
+
+    let searchValue = this.value.toLowerCase();
+
+    let rows = document.querySelectorAll("#patientTable tr");
+
+    rows.forEach(function(row) {
+
+        let patientDetails = row.textContent.toLowerCase();
+
+        row.style.display =
+            patientDetails.includes(searchValue) ? "" : "none";
+
+    });
+
+});
+
+
+// Sidebar active menu
+
+document.querySelectorAll(".sidebar a")
+.forEach(function(link) {
+
+    link.addEventListener("click", function() {
+
+        document.querySelectorAll(".sidebar a")
+        .forEach(function(a) {
+            a.classList.remove("active");
+        });
+
+        this.classList.add("active");
+
+    });
+
+});
+
+</script>
+
 </body>
 </html>
